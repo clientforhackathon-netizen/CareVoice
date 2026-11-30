@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>CareVoice — clinic appointment reminders</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="carevoice-icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="carevoice-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#mainContent" data-i18n="skipToContent">Skip to content</a>
+  <section id="languagePrompt" class="language-prompt" role="dialog" aria-modal="true" aria-labelledby="languagePromptTitle">
+    <div class="language-card">
+      <p class="eyebrow" data-i18n="setupEyebrow">Voice setup</p>
+      <h1 id="languagePromptTitle" data-i18n="welcome">Welcome to CareVoice</h1>
+      <p data-i18n="choosePrompt">Which language would you like to speak and hear?</p>
+      <form id="appLanguageForm">
+        <label class="field" for="appLanguage">
+          <span data-i18n="chooseLanguage">Choose your language</span>
+          <select id="appLanguage" required>
+            <option value="" selected disabled>Select a language</option>
+            <option value="en-IN">English</option>
+            <option value="ta-IN">தமிழ் — Tamil</option>
+            <option value="hi-IN">हिन्दी — Hindi</option>
+            <option value="te-IN">తెలుగు — Telugu</option>
+            <option value="kn-IN">ಕನ್ನಡ — Kannada</option>
+            <option value="ml-IN">മലയാളം — Malayalam</option>
+            <option value="bn-IN">বাংলা — Bengali</option>
+            <option value="mr-IN">मराठी — Marathi</option>
+          </select>
+        </label>
+        <button class="button button-primary button-large" type="submit" data-i18n="continue">Continue</button>
+      </form>
+      <p class="language-note" data-i18n="languageNote">The voice assistant will use this choice for listening and spoken replies. You can change it later.</p>
+      <button id="shareApp" class="text-button" type="button" data-i18n="shareApp">Share app link</button>
+    </div>
+  </section>
+
+  <section id="rolePrompt" class="language-prompt is-hidden" role="dialog" aria-modal="true" aria-labelledby="rolePromptTitle">
+    <div class="language-card role-card">
+      <div id="roleSelectionStep">
+        <p class="eyebrow" data-i18n="roleEyebrow">Choose your role</p>
+        <h1 id="rolePromptTitle" data-i18n="roleTitle">How will you use CareVoice?</h1>
+        <p data-i18n="roleDescription">Choose the option that fits you. You can change it later.</p>
+        <div id="roleChoices" class="role-choice-list">
+          <button class="role-choice" type="button" data-role="patient">
+            <span class="role-choice-icon" aria-hidden="true">♡</span>
+            <span><b>Patient Dashboard</b><small data-i18n="patientRoleDescription">Hear your clinic appointment reminders.</small></span>
+            <span aria-hidden="true">→</span>
+          </button>
+          <button class="role-choice" type="button" data-role="clinic">
+            <span class="role-choice-icon" aria-hidden="true">✚</span>
+            <span><b>Staff Dashboard</b><small data-i18n="clinicRoleDescription">Upload appointments and review follow-ups.</small></span>
+            <span aria-hidden="true">→</span>
+          </button>
+        </div>
+        <p class="security-note">Clinic access is protected by staff sign-in. Use fictional patient details only.</p>
+      </div>
+      <div id="staffLoginPanel" class="staff-login-panel is-hidden" hidden>
+        <p class="eyebrow">Staff authentication</p>
+        <h2 id="staffLoginTitle">Clinic staff sign in</h2>
+        <p class="staff-login-copy">Enter your clinic staff credentials to access the Staff Dashboard.</p>
+        <form id="staffLoginForm" novalidate>
+          <label class="field" for="staffUsername">
+            <span>Username</span>
+            <input id="staffUsername" name="username" type="text" autocomplete="username" required maxlength="80">
+          </label>
+          <label class="field" for="staffPassword">
+            <span>Password</span>
+            <input id="staffPassword" name="password" type="password" autocomplete="current-password" required maxlength="200">
+          </label>
+          <button id="staffPasswordToggle" class="text-button staff-password-toggle" type="button" aria-pressed="false">Show password</button>
+          <p id="staffLoginStatus" class="language-note staff-login-status" role="status" aria-live="polite"></p>
+          <button id="staffLoginSubmit" class="button button-primary" type="submit">Sign in</button>
+          <button id="staffLoginBack" class="text-button" type="button">Back</button>
+        </form>
+      </div>
+      <button id="roleBackToLanguage" class="text-button" type="button" data-i18n="changeLanguage">Change language</button>
+    </div>
+  </section>
+
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="CareVoice home">
+      <span class="brand-mark">C</span>
+      <span>CareVoice<small data-i18n="tagline">Clinic appointment reminders</small></span>
+    </a>
+    <div class="top-actions">
+      <span id="activeRole" class="role-pill" data-i18n="patientView">Patient view</span>
+      <button id="changeRole" class="button button-soft" type="button" data-i18n="changeRole">Change role</button>
+      <button id="settingsButton" class="button button-soft" type="button" data-i18n="settings">Settings</button>
+      <button id="installApp" class="button button-soft" type="button" data-i18n="installApp">Install app</button>
+      <button id="enableAlarm" class="button button-soft" type="button" data-i18n="enableAlarm">Enable alarm sound</button>
+    </div>
+  </header>
+
+  <main id="mainContent" class="page-shell">
+    <section class="intro">
+      <div>
+        <p class="eyebrow" data-i18n="introEyebrow">Voice-first healthcare</p>
+        <h1 data-i18n="introTitle">Appointments, heard on time.</h1>
+        <p class="intro-copy" data-i18n="introCopy">Clinics upload appointments. Patients hear the details and acknowledge the alarm.</p>
+      </div>
+      <div class="clock-card">
+        <span data-i18n="localTime">Local time</span>
+        <strong id="currentTime">--:--</strong>
+      <span id="currentDate" data-i18n="loadingDate">Loading date…</span>
+      </div>
+    </section>
+
+    <section id="patientView" class="view">
+      <div class="layout-grid">
+        <article class="panel">
+          <div class="panel-heading">
+            <div>
+              <h2 data-i18n="myAppointments">My clinic appointments</h2>
+              <p data-i18n="phoneSearchHelp">Enter the phone number the clinic used to find your reminders.</p>
+            </div>
+            <span class="small-label" data-i18n="patient">PATIENT</span>
+          </div>
+          <div class="panel-content">
+            <div class="phone-search">
+              <label class="field grow" for="patientPhone">
+                <span data-i18n="phoneNumber">Phone number</span>
+                <input id="patientPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="e.g. 9876543210" data-i18n-placeholder="phoneExample">
+              </label>
+              <button id="findAppointments" class="button button-primary" type="button" data-i18n="findAppointments">Find appointments</button>
+            </div>
+            <div id="patientNotice" class="inline-notice" role="status" data-i18n="patientNotice">Click “Enable alarm sound” once. When due, the alarm beeps and speaks for up to 10 minutes while this page is open.</div>
+            <div class="list-heading">
+              <h3 data-i18n="appointmentsFromClinic">Appointments from your clinic</h3>
+              <span id="patientCount" class="muted-label">0 appointments</span>
+            </div>
+            <div id="patientAppointments" class="appointment-list"></div>
+          </div>
+        </article>
+
+        <aside class="side-stack">
+          <article class="side-card">
+            <h3 data-i18n="clinicContact">Clinic contact</h3>
+            <p class="side-copy" data-i18n="clinicContactHelp">Have a question about your appointment? Call the clinic.</p>
+            <div id="clinicContactPatient" class="contact-action"></div>
+          </article>
+          <article class="side-card">
+            <h3 data-i18n="appointmentTimeHeading">What happens at appointment time</h3>
+            <ol class="steps">
+              <li><b data-i18n="alarmSpeaks">The alarm rings and speaks</b><span data-i18n="alarmReadsDetails">It reads the appointment time and things to bring.</span></li>
+              <li><b data-i18n="listenAcknowledge">Listen, then acknowledge</b><span data-i18n="tapHeard">Tap “I heard it” to stop the alarm.</span></li>
+              <li><b data-i18n="noResponseTen">No response after 10 minutes</b><span data-i18n="clinicFollowupNote">The clinic dashboard flags the appointment for follow-up.</span></li>
+            </ol>
+          </article>
+          <article class="side-card note-card">
+            <h3 data-i18n="prototypeNote">Prototype note</h3>
+            <p data-i18n="openPageNote">This demo rings only while the page is open. A deployed version needs a secure server and voice-call service to reach patients when the app is closed.</p>
+          </article>
+        </aside>
+      </div>
+    </section>
+
+    <section id="clinicView" class="view">
+      <p class="security-note" role="status">Staff access is protected. Use fictional patient details only.</p>
+      <div class="layout-grid">
+        <article class="panel">
+          <div class="panel-heading">
+            <div>
+              <h2 data-i18n="uploadList">Upload appointment list</h2>
+              <p data-i18n="uploadHelp">CareVoice fills reminder records from each valid CSV row.</p>
+            </div>
+            <span class="small-label" data-i18n="clinicStaff">CLINIC STAFF</span><button id="staffLogout" class="text-button" type="button">Logout</button>
+          </div>
+          <div class="panel-content">
+            <button id="manualEntryToggle" class="button button-soft" type="button">Add Appointment</button><form id="manualEntryForm" class="is-hidden" style="margin:1rem 0"><label class="field">Patient name<input name="name" required maxlength="120"></label><label class="field">Age<input name="age" type="number" min="0" max="120" required></label><label class="field">Language<select name="language" required><option value="en-IN">English</option><option value="ta-IN">Tamil</option><option value="hi-IN">Hindi</option><option value="te-IN">Telugu</option><option value="kn-IN">Kannada</option><option value="ml-IN">Malayalam</option><option value="bn-IN">Bengali</option><option value="mr-IN">Marathi</option></select></label><label class="field">Phone<input name="phone" type="tel" required></label><label class="field">Date<input name="date" type="date" required></label><label class="field">Time<input name="time" type="time" required></label><label class="field">Bring<input name="bring" maxlength="500"></label><button class="button button-primary" type="submit">Save appointment</button><p id="manualEntryStatus" role="status"></p></form><div class="upload-instructions">
+              <p><b data-i18n="requiredColumns">Required columns:</b> name, age, language, phone, date, time, bring</p>
+              <p data-i18n="dateFormatHelp">Use date format YYYY-MM-DD and 24-hour time (HH:MM). Check the preview before confirming.</p>
+              <a href="appointments-template.csv" download data-i18n="downloadCsv">Download sample appointment CSV</a>
+            </div>
+            <label class="upload-box" for="appointmentFile">
+              <span class="upload-icon">↑</span>
+              <span><b data-i18n="chooseCsv">Choose appointment CSV</b><small data-i18n="uploadClinicList">Upload a clinic appointment list</small></span>
+            </label>
+            <input id="appointmentFile" class="visually-hidden" type="file" accept=".csv,text/csv">
+            <div id="uploadStatus" class="upload-status" aria-live="polite"></div>
+            <div id="uploadPreview" class="upload-preview is-hidden"></div>
+            <button id="confirmUpload" class="button button-primary is-hidden" type="button" data-i18n="confirmSchedule">Confirm and schedule reminders</button>
+          </div>
+        </article>
+
+        <aside class="side-stack">
+          <article class="side-card">
+            <h3 data-i18n="clinicPhoneQuestions">Clinic phone for patient questions</h3>
+            <p class="side-copy" data-i18n="clinicPhoneHelp">Patients can use this number to clarify appointment details.</p>
+            <form id="clinicContactForm" class="contact-form">
+              <label class="field" for="clinicContactNumber">
+                <span data-i18n="clinicPhoneLabel">Clinic contact number</span>
+                <input id="clinicContactNumber" type="tel" inputmode="tel" autocomplete="tel" placeholder="Enter the clinic number" data-i18n-placeholder="clinicPhonePlaceholder">
+                <small class="field-hint" data-i18n="clinicPhoneHint">Patients in this demo browser will see a tap-to-call link.</small>
+              </label>
+              <button class="button button-primary" type="submit" data-i18n="saveClinicPhone">Save clinic number</button>
+            </form>
+          </article>
+          <article class="side-card">
+            <h3><span data-i18n="followupAlerts">Clinic follow-up alerts</span> <span id="followupCount" class="count-badge">0</span></h3>
+            <p class="side-copy" data-i18n="followupHelp">Patients whose 10-minute alarm ended without acknowledgement appear here.</p>
+            <div id="followupList" class="followup-list"></div>
+          </article>
+          <article class="side-card note-card">
+            <h3 data-i18n="clinicOwns">Clinic owns the appointment</h3>
+            <p data-i18n="clinicOwnsHelp">Upload and review the details carefully. Patient acknowledgement is recorded against the clinic’s reminder.</p>
+            <p class="security-note">Staff access is protected by sign-in. Use fictional patient details only.</p>
+          </article>
+        </aside>
+      </div>
+    </section>
+
+    <footer class="page-footer" data-i18n="demoFooter">Demo data stays in this browser. Use fictional patient details.</footer>
+  </main>
+
+  <button id="helpToggle" class="help-toggle" type="button" aria-expanded="false" aria-controls="helpPanel">
+    <span data-i18n="carevoiceHelp">CareVoice help</span>
+  </button>
+  <section id="helpPanel" class="help-panel is-hidden" aria-label="CareVoice application help" data-i18n-aria="helpAria">
+    <div class="help-heading">
+      <div>
+        <p class="eyebrow" data-i18n="applicationHelp">Application help</p>
+        <h2 data-i18n="askCareVoice">Ask CareVoice</h2>
+      </div>
+      <button id="helpClose" class="help-close" type="button" aria-label="Close help" data-i18n-aria="close">×</button>
+    </div>
+    <div class="help-tools">
+      <label class="visually-hidden" for="helpLanguage" data-i18n="assistantLanguage">Assistant language</label>
+      <select id="helpLanguage" aria-label="Assistant language" data-i18n-aria="assistantLanguage">
+        <option value="" selected disabled>Choose your language first</option>
+        <option value="en-IN">English</option>
+        <option value="ta-IN">தமிழ் — Tamil</option>
+        <option value="hi-IN">हिन्दी — Hindi</option>
+        <option value="te-IN">తెలుగు — Telugu</option>
+        <option value="kn-IN">ಕನ್ನಡ — Kannada</option>
+        <option value="ml-IN">മലയാളം — Malayalam</option>
+        <option value="bn-IN">বাংলা — Bengali</option>
+        <option value="mr-IN">मराठी — Marathi</option>
+      </select>
+      <button id="helpVoiceToggle" class="button button-soft" type="button" aria-pressed="true">🔊 Voice on</button>
+    </div>
+    <div class="help-suggestions" aria-label="Suggested questions" data-i18n-aria="suggestedQuestions">
+      <button class="help-suggestion" type="button" data-help-intent="upload">Upload appointments</button>
+      <button class="help-suggestion" type="button" data-help-intent="alarm">Stop the alarm</button>
+      <button class="help-suggestion" type="button" data-help-intent="contact">Contact clinic</button>
+    </div>
+    <div id="helpMessages" class="help-messages" role="log" aria-live="polite" aria-relevant="additions"></div>
+    <form id="helpForm" class="help-form">
+      <label class="visually-hidden" for="helpInput" data-i18n="askHowTo">Ask how to use CareVoice</label>
+      <button id="helpMic" class="button button-soft" type="button" aria-label="Choose a language first" disabled>
+        <span aria-hidden="true">🎙</span><span id="helpMicText">Choose language</span>
+      </button>
+      <input id="helpInput" type="text" maxlength="240" autocomplete="off" placeholder="Ask by voice or type" data-i18n-placeholder="helpInputPlaceholder">
+      <button id="helpSend" class="button button-primary" type="submit" data-i18n="ask">Ask</button>
+    </form>
+    <p id="helpStatus" class="help-disclaimer" role="status">App help only. For health questions, contact your clinic.</p>
+  </section>
+
+  <section id="alarmDialog" class="alarm-layer is-hidden" role="dialog" aria-modal="true" aria-labelledby="alarmTitle">
+    <div class="alarm-card">
+      <div class="alarm-pulse" aria-hidden="true">!</div>
+      <p class="eyebrow" data-i18n="alarmActive">Clinic reminder • alarm active</p>
+      <h2 id="alarmTitle" data-i18n="appointmentReminder">Your appointment reminder</h2>
+      <div id="alarmDetails" class="alarm-details"></div>
+      <p id="alarmCountdown" class="alarm-countdown" data-i18n="ringingTen">Ringing for up to 10:00</p>
+      <button id="acknowledgeAlarm" class="button button-primary button-large" type="button" data-i18n="acknowledgeStop">I heard the reminder — stop alarm</button>
+      <p class="alarm-help" data-i18n="listenThenTap">Listen to the spoken details, then tap the button to acknowledge.</p>
+    </div>
+  </section>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="carevoice-core.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
+

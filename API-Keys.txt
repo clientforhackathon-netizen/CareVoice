@@ -1,0 +1,7 @@
+JWT_SECRET – Security key for signing login tokens: Jr9iVfYLUMG+uf1oVW3OQOXD0+yxbEWC6YRmWEAedIU=
+
+ADMIN_PASSWORD – Password for clinic staff login:c08ae4ec1f92b167f6a9a4912fb5b3826f920f8d138111f8bdab9ccab1ece9b1
+
+64 bit Key: nk/fhTMa4dhJK7+NyTNzqtxF7/p4yeV3
+
+docker compose up --build -d  
